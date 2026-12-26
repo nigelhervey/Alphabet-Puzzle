@@ -1,0 +1,1856 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Alphabet Puzzle</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+
+    /* The entire webpage */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #B7C5D1;
+      font-family: "Nunito", sans-serif;
+      text-align: center;
+    }
+
+    /* Container for everything */
+    .game {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 25px 20px;
+    }
+
+    /* Our hand-painted title image */
+    .title-image {
+      display: block;
+      width: 90%;
+      max-width: 600px;
+      margin: 0 auto 0;
+transform: translateY(25px);
+    }
+
+    .instructions {
+      color: #344B5C;
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    
+
+/* Wooden puzzle board */
+.board {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 18px;
+  box-sizing: border-box;
+
+  background:
+    repeating-linear-gradient(
+      4deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(90, 50, 25, 0.07) 20px,
+      transparent 23px
+    ),
+    linear-gradient(120deg, #CBA77E, #B88C61, #D3AD82);
+
+  border: 10px solid #8B6243;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(65, 40, 20, 0.2);
+}
+
+/* The complete six-piece puzzle */
+.puzzle-grid {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.puzzle-grid svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Letter pieces underneath */
+.pieces {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 35px auto;
+  max-width: 850px;
+}
+
+.letter-piece {
+  width: 105px;
+  height: 105px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.letter-piece svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.letter-piece:hover {
+  transform: translateY(-4px);
+}
+
+
+.audio-credit {
+  margin-top: 30px;
+  font-size: 13px;
+  color: #344B5C;
+}
+
+.audio-credit a {
+  color: #344B5C;
+  text-decoration: underline;
+}
+
+/* Highlight the letter the child selected */
+.letter-piece.selected {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 0 7px #547F9C);
+}
+
+/* Letters that have been matched */
+.letter-piece.matched {
+  visibility: hidden;
+}
+
+/* Make the puzzle spaces clickable */
+.puzzle-space {
+  cursor: pointer;
+}
+
+.puzzle-space:focus {
+  outline: none;
+}
+
+/* Circular letter tiles */
+.letter-piece {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #F7F3ED;
+  border: 3px solid #8B6243;
+  color: #344B5C;
+  font-family: "Nunito", sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.letter-piece.selected {
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 4px #547F9C;
+}
+
+.letter-piece.matched {
+  visibility: hidden;
+}
+
+/* Circular sound targets */
+.sound-target {
+  fill: #F7F3ED;
+  stroke: #8B9FA9;
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.sound-target:hover {
+  stroke: #547F9C;
+  stroke-width: 4;
+}
+
+/* Automatic feedback after an incorrect match */
+/* Instruction box for picture hints */
+.hint-instruction {
+  max-width: 400px;
+  margin: 0 auto 12px;
+  padding: 12px 18px;
+  background: #F7F3ED;
+  color: #344B5C;
+  border: 2px solid #8B6243;
+  border-radius: 12px;
+  font-family: "Nunito", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hint-instruction[hidden] {
+  display: none;
+}
+/* Third-mistake mini-lesson screen */
+.sound-lesson {
+  position: fixed;
+  inset: 0;
+  background: #B7C5D1;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.sound-lesson[hidden] {
+  display: none;
+}
+
+.lesson-panel {
+  width: 100%;
+  max-width: 650px;
+  padding: 35px 25px;
+  background: #F7F3ED;
+  border: 3px solid #8B6243;
+  border-radius: 20px;
+  text-align: center;
+  font-family: "Nunito", sans-serif;
+  color: #344B5C;
+}
+
+.lesson-letter {
+  font-size: 130px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #B56D4C;
+  margin: 20px 0;
+}
+
+.lesson-panel button {
+  margin: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+/* Circular mini-lesson sound button */
+.lesson-panel .lesson-sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  margin: 0 auto 20px;
+
+  background: #F7F3ED;
+  color: #547F9C;
+  border: 3px solid #8B9FA9;
+  border-radius: 50%;
+
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.lesson-panel .lesson-sound:hover {
+  border-color: #547F9C;
+}
+/* Large, readable mini-lesson instructions */
+.lesson-description {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #344B5C;
+
+  max-width: 520px;
+  margin: 20px auto 30px;
+  text-align: center;
+}
+/* Character entrance area */
+.lesson-character {
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 20px;
+
+  background: #FFFFFF;
+  border: 3px solid #8B6243;
+  border-radius: 20px;
+
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #344B5C;
+}
+
+.lesson-character[hidden] {
+  display: none;
+}
+
+.lesson-character button {
+  vertical-align: middle;
+}
+
+#lesson-moon,
+#lesson-sun {
+  width: 160px;
+  height: 160px;
+  padding: 10px;
+}
+
+#choose-moon,
+#choose-sun {
+  width: 160px;
+  height: 55px;
+}
+
+.lesson-choices {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.lesson-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+}
+
+
+
+#choose-moon,
+#choose-sun {
+  display: none;
+}
+
+/* Circular word replay buttons */
+.lesson-panel .word-replay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  margin: 8px auto;
+  border: 3px solid #8B9FA9;
+  border-radius: 50%;
+  background: #F7F3ED;
+  color: #547F9C;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.lesson-panel .word-replay:hover {
+  border-color: #547F9C;
+  background: #E5EDF2;
+}
+
+/* Briefly highlight pictures when it's time to choose */
+@keyframes pictureHighlight {
+  0%, 100% {
+    box-shadow: none;
+  }
+  50% {
+    box-shadow: 0 0 0 6px #547F9C;
+  }
+}
+
+.lesson-picture-highlight {
+  animation: pictureHighlight 0.7s ease-in-out 2;
+}
+/* Picture-selection screen */
+.picture-selection {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 25px;
+  box-sizing: border-box;
+  background: #F7F3ED;
+  border: 6px solid #8B6243;
+  border-radius: 25px;
+  color: #344B5C;
+  font-family: "Nunito", sans-serif;
+}
+
+.picture-selection[hidden] {
+  display: none;
+}
+
+.picture-selection h1 {
+  font-size: 38px;
+  margin: 0 0 20px;
+}
+
+.picture-selection p {
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+.picture-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.picture-option {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #344B5C;
+  font-family: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.picture-option img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 15px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.picture-option:hover img,
+.picture-option:focus-visible img {
+  outline: 4px solid #547F9C;
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .picture-options {
+    grid-template-columns: 1fr;
+  }
+
+  .picture-selection h1 {
+    font-size: 30px;
+  }
+
+  .picture-selection p {
+    font-size: 19px;
+  }
+}
+/* Puzzle-completion screen */
+.completion-screen {
+  max-width: 650px;
+  margin: auto;
+  padding: 45px 25px;
+  box-sizing: border-box;
+  background: #F7F3ED;
+  border: 6px solid #8B6243;
+  border-radius: 25px;
+  color: #344B5C;
+  font-family: "Nunito", sans-serif;
+}
+
+.completion-screen[hidden] {
+  display: none;
+}
+
+.completion-screen h1 {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.completion-screen p {
+  font-size: 23px;
+  line-height: 1.5;
+}
+
+#another-puzzle {
+  margin-top: 25px;
+  padding: 15px 28px;
+  background: #547F9C;
+  color: white;
+  border: 3px solid #8B6243;
+  border-radius: 15px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#another-puzzle:hover,
+#another-puzzle:focus-visible {
+  background: #426B87;
+}
+/* Center the selection and completion screens */
+
+/* Keep the screen contents within the available width */
+#picture-selection,
+#completion-screen {
+  width: min(95%, 1100px);
+}
+
+/* Preserve the narrower celebration screen */
+#completion-screen {
+  max-width: 650px;
+}
+/* Alphabet Puzzle title on the selection screen */
+.selection-title-image {
+  display: block;
+  width: 75%;
+  max-width: 430px;
+  height: auto;
+  margin: 25px auto 5px;
+}
+/* Compact picture-selection and completion screens */
+#picture-selection {
+  width: min(94%, 1000px);
+  max-width: 1000px;
+  min-height: 0;
+  margin: 15px auto 35px;
+  padding: 25px 25px 30px;
+}
+
+#picture-selection h1 {
+  margin: 0 0 10px;
+  font-size: 32px;
+}
+
+#picture-selection p {
+  margin: 0 0 22px;
+  font-size: 21px;
+}
+
+#completion-screen {
+  width: min(90%, 550px);
+  max-width: 550px;
+  min-height: 0;
+  margin: 80px auto;
+  padding: 25px 30px 35px;
+}
+
+#completion-screen h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+#completion-screen p {
+  font-size: 20px;
+}
+
+#completion-screen #another-puzzle {
+  margin-top: 12px;
+}
+.selection-title-image[hidden] {
+  display: none;
+}
+/* Professor Alphabet welcome screen */
+.professor-welcome {
+  width: min(90%, 650px);
+  margin: 35px auto;
+  padding: 25px 30px;
+  box-sizing: border-box;
+  background: #F7F3ED;
+  border: 6px solid #8B6243;
+  border-radius: 25px;
+  color: #344B5C;
+  font-family: "Nunito", sans-serif;
+  text-align: center;
+}
+
+.professor-welcome[hidden] {
+  display: none;
+}
+
+.professor-welcome h1 {
+  font-size: 30px;
+  margin: 0 0 15px;
+}
+
+.professor-image {
+  display: block;
+  width: auto;
+  max-width: 75%;
+  height: auto;
+  max-height: 330px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.professor-welcome p {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 15px 0;
+}
+
+.professor-welcome button {
+  padding: 12px 20px;
+  margin: 8px;
+  background: #547F9C;
+  color: white;
+  border: 2px solid #8B6243;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.professor-welcome button:hover {
+  background: #426B87;
+}
+#professor-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#professor-replay svg {
+  flex-shrink: 0;
+}
+#celebration-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  margin: 12px 8px;
+  background: #547F9C;
+  color: white;
+  border: 2px solid #8B6243;
+  border-radius: 12px;
+  font-family: "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#celebration-replay:hover,
+#celebration-replay:focus-visible {
+  background: #426B87;
+}
+  </style>
+</head>
+
+<body>
+<!-- Third-mistake mini-lesson -->
+<div id="sound-lesson" class="sound-lesson" hidden>
+  <div class="lesson-panel">
+    <h2>Let's Learn This Sound!</h2>
+
+    <div class="lesson-letter" id="lesson-letter">m</div>
+<button type="button"
+        id="lesson-sound"
+        class="lesson-sound"
+        aria-label="Hear the letter sound">
+
+  <svg width="34" height="34"
+       viewBox="0 0 24 24"
+       fill="none"
+       stroke="#547F9C"
+       stroke-width="2.5"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M19 5a10 10 0 0 1 0 14"/>
+
+  </svg>
+
+</button>
+    <p id="lesson-description" class="lesson-description">
+  Meet the letter m!
+</p>
+
+<div id="lesson-character" class="lesson-character" hidden>
+  <p id="character-dialogue">
+    Which word begins with the /m/ sound?
+  </p>
+
+  
+
+
+
+<div class="lesson-choices">
+  <div class="lesson-choice">
+    <button type="button" id="lesson-moon" aria-label="Select Moon">
+      <img src="moon.png" alt="Moon" width="120">
+    </button>
+
+    
+<button type="button" id="replay-moon" class="word-replay" aria-label="Hear Moon">
+  <svg width="30" height="30" viewBox="0 0 24 24"
+       fill="none" stroke="#547F9C" stroke-width="2.5"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M19 5a10 10 0 0 1 0 14"/>
+  </svg>
+</button>
+
+
+    <button type="button" id="choose-moon" hidden>
+      A
+    </button>
+  </div>
+
+  <div class="lesson-choice">
+    <button type="button" id="lesson-sun" aria-label="Select Sun">
+      <img src="sun.png" alt="Sun" width="120">
+    </button>
+
+    
+<button type="button" id="replay-sun" class="word-replay" aria-label="Hear Sun">  <svg width="30" height="30" viewBox="0 0 24 24"
+       fill="none" stroke="#547F9C" stroke-width="2.5"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M19 5a10 10 0 0 1 0 14"/>
+  </svg>
+</button>
+
+
+    <button type="button" id="choose-sun" hidden>
+      B
+    </button>
+  </div>
+</div>
+
+
+</div>
+
+
+    <button type="button" id="lesson-next">Next</button>
+    <button type="button" id="lesson-return">Back to Puzzle</button>
+  </div>
+</div>
+
+<img
+  src="alphabet-puzzle-title.png"
+  alt="Alphabet Puzzle"
+  class="selection-title-image"
+  id="selection-page-title"
+>
+
+<section id="picture-selection" class="picture-selection">
+  <h1>Choose Your Puzzle!</h1>
+  <p>Pick a picture to put together.</p>
+
+  <div class="picture-options">
+
+    <button class="picture-option"
+            data-image="safari-puzzle.png">
+      <img src="safari-puzzle.png" alt="">
+      <span>Safari</span>
+    </button>
+
+    <button class="picture-option"
+            data-image="flowers-puzzle.png">
+      <img src="flowers-puzzle.png" alt="">
+      <span>Flowers</span>
+    </button>
+
+    <button class="picture-option"
+            data-image="coral-reef-puzzle.png">
+      <img src="coral-reef-puzzle.png" alt="">
+      <span>Coral Reef</span>
+    </button>
+
+  </div>
+</section>
+<!-- Professor Alphabet welcome screen -->
+<section id="professor-welcome" class="professor-welcome" hidden>
+
+  <h1>Meet Professor Alphabet!</h1>
+
+  <img
+    src="professor-alphabet.png"
+    alt="Professor Alphabet"
+    class="professor-image"
+  >
+
+  <p>Hello there, Letter Scientist!</p>
+
+  <button type="button" id="professor-replay">
+  <svg
+    width="26"
+    height="26"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M19 5a10 10 0 0 1 0 14"/>
+  </svg>
+  Replay Introduction
+</button>
+
+  <button type="button" id="professor-begin">
+    Let's Begin!
+  </button>
+
+</section>
+<section id="completion-screen" class="completion-screen" hidden>
+  <h1>Picture Perfect!</h1>
+
+  <img
+    src="professor-alphabet.png"
+    alt="Professor Alphabet celebrating"
+    class="professor-image"
+  >
+  <p>
+    Well, well, well. I'll be alphabetized!
+    You've pieced it all together!
+    Brilliant work, Letter Scientist!
+  </p>
+<button type="button" id="celebration-replay">
+  <svg width="26" height="26" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="2.5"
+       stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    <path d="M19 5a10 10 0 0 1 0 14"/>
+  </svg>
+  Replay Celebration
+</button>
+  <button type="button" id="another-puzzle">
+    Choose Another Puzzle
+  </button>
+</section>
+  <main class="game" id="game-screen" hidden>
+
+    <img
+      class="title-image"
+      src="alphabet-puzzle-title.png"
+      alt="Alphabet Puzzle"
+    >
+
+    <p class="instructions">
+      Match each letter to its sound!
+    </p>
+
+    
+<div id="hint-instruction" class="hint-instruction" hidden>
+  What sound starts its name?
+</div>
+<div class="board">
+  <div class="puzzle-grid" id="puzzle-grid"></div>
+
+</div>
+
+<div class="pieces" id="pieces"></div>
+
+
+<p class="audio-credit">
+  Letter sound recordings provided by
+  <a href="https://phonicademy.com/"
+     target="_blank"
+     rel="noopener noreferrer">Phonicademy</a>.
+</p>
+
+
+  </main>
+
+
+<script>
+  const letters = ["a", "m", "s", "t", "p", "n"];
+
+  const grid = document.getElementById("puzzle-grid");
+  const pieces = document.getElementById("pieces");
+let selectedLetter = null;
+const matchedLetters = new Set();
+const mistakeCounts = {};
+
+const soundWords = {
+  a: "apple",
+  m: "moon",
+  s: "sun",
+  t: "turtle",
+  p: "pig",
+  n: "nose"
+};
+const lessonPairs = {
+  m: ["moon", "sun"],
+  s: ["moon", "sun"],
+  a: ["apple", "turtle"],
+  t: ["apple", "turtle"],
+  p: ["pig", "nose"],
+  n: ["pig", "nose"]
+};
+const hintPictures = {
+  a: "apple.png",
+  m: "moon.png",
+  s: "sun.png",
+  t: "turtle.png",
+  p: "pig.png",
+  n: "nose.png"
+};
+let feedbackOpen = false;
+
+let currentAudio = null;
+
+function playLetterSound(letter) {
+  // Stop the previous sound if one is playing.
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  // Find the recording for this letter.
+  currentAudio = new Audio(`audio/${letter}.mp3`);
+
+  // Play it.
+  currentAudio.play().catch(() => {
+    console.log(`Audio unavailable for: ${letter}`);
+  });
+}
+
+
+  const width = 200;
+  const height = 200;
+
+  // Create a jigsaw edge from one point to another.
+  // A positive direction makes an outward tab.
+  // A negative direction makes an inward notch.
+  
+function edge(x1, y1, x2, y2, direction) {
+  if (direction === 0) {
+    return `L ${x2} ${y2}`;
+  }
+
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.hypot(dx, dy);
+
+  const ux = dx / length;
+  const uy = dy / length;
+
+  const nx = -uy * direction;
+  const ny = ux * direction;
+
+  function p(along, outward) {
+    const x = x1 + ux * along + nx * outward;
+    const y = y1 + uy * along + ny * outward;
+    return `${x} ${y}`;
+  }
+
+  return `
+    L ${p(length * 0.34, 0)}
+    C ${p(length * 0.42, 0)}
+      ${p(length * 0.42, 8)}
+      ${p(length * 0.38, 13)}
+    C ${p(length * 0.25, 38)}
+      ${p(length * 0.75, 38)}
+      ${p(length * 0.62, 13)}
+    C ${p(length * 0.58, 8)}
+      ${p(length * 0.58, 0)}
+      ${p(length * 0.66, 0)}
+    L ${p(length, 0)}
+  `;
+}
+
+  // Generate the outline for a piece.
+  function makeShape(row, col) {
+    const x = col * width;
+    const y = row * height;
+
+
+const top = row === 0 ? 0 : (col % 2 === 0 ? -1 : 1);
+
+const right = col === 2 ? 0 : ((row + col) % 2 === 0 ? 1 : -1);
+
+const bottom = row === 1 ? 0 : (col % 2 === 0 ? 1 : -1);
+
+const left = col === 0 ? 0 : ((row + col - 1) % 2 === 0 ? -1 : 1);
+
+
+    let path = `M ${x} ${y}`;
+
+    path += edge(x, y, x + width, y, top);
+
+    path += edge(
+      x + width, y,
+      x + width, y + height,
+      right
+    );
+
+    path += edge(
+      x + width, y + height,
+      x, y + height,
+      bottom
+    );
+
+    path += edge(
+      x, y + height,
+      x, y,
+      left
+    );
+
+    return path + " Z";
+  }
+
+  // Draw the board as one connected puzzle.
+  let boardSVG = `
+    <svg viewBox="0 0 600 400"
+         xmlns="http://www.w3.org/2000/svg">
+
+      <defs>
+        <linearGradient id="wood"
+                        x1="0" y1="0"
+                        x2="1" y2="1">
+          <stop offset="0%" stop-color="#D9B78E"/>
+          <stop offset="50%" stop-color="#BD9168"/>
+          <stop offset="100%" stop-color="#D1A77A"/>
+        </linearGradient>
+      </defs>
+
+<image
+  href="safari-puzzle.png"
+  x="0"
+  y="0"
+  width="600"
+  height="400"
+  preserveAspectRatio="xMidYMid slice"
+/>
+
+  `;
+
+  letters.forEach((letter, index) => {
+    const row = Math.floor(index / 3);
+    const col = index % 3;
+
+    const shape = makeShape(row, col);
+    const cx = col * width + width / 2;
+    const cy = row * height + height / 2;
+
+    
+// Wooden puzzle space
+boardSVG += `
+  <path
+    class="puzzle-space"
+    data-letter="${letter}"
+    d="${shape}"
+    fill="url(#wood)"
+    stroke="#795A40"
+    stroke-width="2"
+    tabindex="0"
+    role="button"
+    aria-label="Place letter here"
+  />
+`;
+
+    
+    // Speaker symbol in the center
+    
+    // Circular sound target in the center of each puzzle piece
+    boardSVG += `
+      <g class="sound-button"
+         data-letter="${letter}"
+         role="button"
+         tabindex="0"
+         aria-label="Play letter sound"
+         style="cursor: pointer;">
+
+        <circle
+          class="sound-target"
+          cx="${cx}"
+          cy="${cy}"
+          r="34"
+        />
+
+        
+<g class="speaker-icon"
+   transform="translate(${cx - 12} ${cy - 12})"
+   fill="none"
+   stroke="#547F9C"
+   stroke-width="2.5"
+   stroke-linecap="round"
+   stroke-linejoin="round"
+   style="cursor: pointer;">
+
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M19 5a10 10 0 0 1 0 14"/>
+
+        </g>
+      </g>
+    `;
+
+    // Separate matching letter piece
+    const piece = document.createElement("button");
+    piece.className = "letter-piece";
+piece.dataset.letter = letter;
+
+piece.draggable = true;
+
+piece.addEventListener("dragstart", event => {
+  if (feedbackOpen || matchedLetters.has(letter)) {
+    event.preventDefault();
+    return;
+  }
+
+  selectedLetter = letter;
+  event.dataTransfer.setData("text/plain", letter);
+  event.dataTransfer.effectAllowed = "move";
+});
+    piece.setAttribute("aria-label", `Letter ${letter}`);
+
+ 
+piece.textContent = letter;
+piece.dataset.letter = letter;
+
+piece.addEventListener("click", () => {
+  if (feedbackOpen || matchedLetters.has(letter)) return;
+
+  // Remove the previous selection
+  document.querySelectorAll(".letter-piece").forEach(p => {
+    p.classList.remove("selected");
+  });
+
+  // Remember the new selection
+  selectedLetter = letter;
+  piece.classList.add("selected");
+});
+
+    pieces.appendChild(piece);
+  });
+
+  boardSVG += "</svg>";
+  grid.innerHTML = boardSVG;
+
+
+grid.querySelectorAll(".sound-button").forEach(button => {
+  const letter = button.dataset.letter;
+
+  const speakerIcon = button.querySelector(".speaker-icon");
+
+  // Clicking the speaker always plays the sound.
+speakerIcon.addEventListener("click", event => {
+  event.stopPropagation();
+
+  if (feedbackOpen) return;
+
+  playLetterSound(letter);
+});
+
+  // Clicking the circle outside the speaker attempts a match.
+button.addEventListener("click", () => {
+  if (feedbackOpen) return;
+  if (!selectedLetter) {
+      playLetterSound(letter);
+      return;
+    }
+
+    const space = grid.querySelector(
+      `.puzzle-space[data-letter="${letter}"]`
+    );
+
+    tryMatch(space);
+  });
+
+  // Keyboard: Enter or Space activates the circle.
+  button.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      button.click();
+    }
+  });
+
+  // Allow letters to be dragged onto the circle.
+  button.addEventListener("dragover", event => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  });
+
+  button.addEventListener("drop", event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    selectedLetter = event.dataTransfer.getData("text/plain");
+
+    const space = grid.querySelector(
+      `.puzzle-space[data-letter="${letter}"]`
+    );
+
+    tryMatch(space);
+  });
+});
+function shuffleLetters() {
+  const letterPieces = Array.from(pieces.children);
+
+  for (let i = letterPieces.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [letterPieces[i], letterPieces[j]] =
+      [letterPieces[j], letterPieces[i]];
+  }
+
+  letterPieces.forEach(piece => {
+    pieces.appendChild(piece);
+  });
+}
+
+shuffleLetters();
+
+
+function showPieceFeedback(space, message, hintLevel) {  feedbackOpen = true;
+  const svg = grid.querySelector("svg");
+  const letter = space.dataset.letter;
+const hintInstruction = document.getElementById("hint-instruction");
+
+if (hintLevel === 2) {
+  hintInstruction.hidden = false;
+}
+  const index = letters.indexOf(letter);
+
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+
+  const x = col * 200;
+  const y = row * 200;
+  const cx = x + 100;
+
+  // Temporarily change the wooden piece to off-white.
+  space.setAttribute("fill", "#F7F3ED");
+
+  // Hide its speaker circle while feedback is visible.
+  const soundButton = grid.querySelector(
+    `.sound-button[data-letter="${letter}"]`
+  );
+
+  if (soundButton) {
+    soundButton.style.display = "none";
+  }
+
+  // Create a feedback layer inside this puzzle piece.
+  const ns = "http://www.w3.org/2000/svg";
+  const group = document.createElementNS(ns, "g");
+  group.setAttribute("class", "piece-feedback");
+
+  const text = document.createElementNS(ns, "text");
+  text.setAttribute("x", cx);
+ 
+text.setAttribute("y", hintLevel === 2 ? y + 55 : y + 78);
+  text.setAttribute("text-anchor", "middle");
+  text.setAttribute("fill", "#344B5C");
+  text.setAttribute("font-family", "Nunito, sans-serif");
+text.setAttribute("font-size", hintLevel === 2 ? "12" : "15");
+  text.setAttribute("font-weight", "700");
+
+  // Split the message into lines to fit inside the piece.
+  const words = message.split(" ");
+  const lines = [];
+  let line = "";
+
+  words.forEach(word => {
+if ((line + " " + word).trim().length > (hintLevel === 2 ? 17 : 18)) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = (line + " " + word).trim();
+    }
+  });
+
+  if (line) lines.push(line);
+
+  lines.forEach((content, i) => {
+    const tspan = document.createElementNS(ns, "tspan");
+    tspan.setAttribute("x", cx);
+    tspan.setAttribute("dy", i === 0 ? "0" : "20");
+    tspan.textContent = content;
+    text.appendChild(tspan);
+  });
+
+  if (hintLevel !== 2) {
+  group.appendChild(text);
+}
+
+  // Show the nose illustration on the second /n/ mistake.
+if (hintLevel === 2 && hintPictures[letter]) {
+    const picture = document.createElementNS(ns, "image");
+
+picture.setAttribute("href", hintPictures[letter]);
+    picture.setAttribute("x", cx - 50);
+    picture.setAttribute("y", y + 35);
+    picture.setAttribute("width", "100");
+    picture.setAttribute("height", "85");
+    picture.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+    group.appendChild(picture);
+  }
+
+
+  // Checkmark button.
+  const check = document.createElementNS(ns, "g");
+  check.setAttribute("role", "button");
+  check.setAttribute("tabindex", "0");
+  check.setAttribute("aria-label", "Continue to puzzle");
+  check.style.cursor = "pointer";
+
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", cx);
+  circle.setAttribute("cy", y + 145);
+  circle.setAttribute("r", "20");
+  circle.setAttribute("fill", "#547F9C");
+
+  const mark = document.createElementNS(ns, "path");
+mark.setAttribute(
+  "d",
+  `M ${cx - 10} ${y + 145}
+   H ${cx + 10}
+   M ${cx + 2} ${y + 137}
+   L ${cx + 10} ${y + 145}
+   L ${cx + 2} ${y + 153}`
+);
+  mark.setAttribute("fill", "none");
+  mark.setAttribute("stroke", "#FFFFFF");
+  mark.setAttribute("stroke-width", "4");
+  mark.setAttribute("stroke-linecap", "round");
+  mark.setAttribute("stroke-linejoin", "round");
+
+  check.appendChild(circle);
+  check.appendChild(mark);
+  group.appendChild(check);
+  svg.appendChild(group);
+
+function closeFeedback() {
+  feedbackOpen = false;
+hintInstruction.hidden = true;
+  group.remove();
+    space.setAttribute("fill", "url(#wood)");
+
+    if (soundButton) {
+      soundButton.style.display = "";
+    }
+  }
+
+  check.addEventListener("click", closeFeedback);
+
+  check.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      closeFeedback();
+    }
+  });
+}
+
+function tryMatch(space) {
+  if (feedbackOpen || !selectedLetter) return;
+
+  const correctLetter = space.dataset.letter;
+
+  if (matchedLetters.has(correctLetter)) return;
+
+  if (selectedLetter === correctLetter) {
+    // Correct match
+    matchedLetters.add(selectedLetter);
+
+    // Hide the matched letter piece
+    const letterIndex = letters.indexOf(selectedLetter);
+    const piece = Array.from(pieces.children).find(
+  p => p.dataset.letter === selectedLetter
+);
+
+    piece.classList.remove("selected");
+    piece.classList.add("matched");
+
+    
+// Reveal the illustration beneath the matched space
+space.setAttribute("fill", "transparent");
+
+// Keep the jigsaw outline visible
+space.setAttribute("stroke", "#795A40");
+
+    // Remove the speaker icon for this space
+    
+const soundButton = grid.querySelector(
+  `.sound-button[data-letter="${correctLetter}"]`
+);
+
+if (soundButton) soundButton.remove();
+
+
+    selectedLetter = null;
+// Check whether all six letters have been matched.
+if (matchedLetters.size === letters.length) {
+
+  // Show the completed picture briefly.
+  setTimeout(() => {
+
+    document.getElementById("game-screen").hidden = true;
+
+    document.getElementById("completion-screen").hidden = false;
+
+    // Play Professor Alphabet's celebration.
+    celebrationAudio.currentTime = 0;
+
+    celebrationAudio.play().catch(error => {
+      console.log("Celebration audio could not play:", error);
+    });
+
+  }, 1500);
+
+}
+  
+
+} else {
+  // Count incorrect attempts for this specific sound.
+  mistakeCounts[correctLetter] =
+    (mistakeCounts[correctLetter] || 0) + 1;
+
+  let message;
+
+  if (mistakeCounts[correctLetter] === 1) {
+    message = "Not quite! Listen again.";
+
+} else if (mistakeCounts[correctLetter] === 2) {
+message = "What sound starts its name?";  } else {
+    message = "Let's learn this sound!";
+  }
+
+  
+if (mistakeCounts[correctLetter] >= 3) {
+  openSoundLesson(correctLetter);
+} else {
+  showPieceFeedback(space, message, mistakeCounts[correctLetter]);
+  playLetterSound(correctLetter);
+}
+}
+}
+
+
+// Allow clicking a puzzle space to place a letter
+
+
+grid.querySelectorAll(".puzzle-space").forEach(space => {
+  space.removeAttribute("tabindex");
+  space.removeAttribute("role");
+  space.removeAttribute("aria-label");
+  space.style.cursor = "default";
+});
+// Mini-lesson screen controls
+const soundLesson = document.getElementById("sound-lesson");
+const lessonReturn = document.getElementById("lesson-return");
+
+function openSoundLesson(letter) {
+  lessonStep = 0;
+
+  document.getElementById("lesson-letter").textContent = letter;
+
+document.getElementById("lesson-letter").style.display = "";
+
+document.getElementById("lesson-sound").style.display = "";
+
+document.getElementById("lesson-next").style.display = "";
+
+document.getElementById("lesson-return").textContent = "Back to Puzzle";
+
+
+
+  const description = document.getElementById("lesson-description");
+  description.textContent = `Meet the letter ${letter}!`;
+  description.hidden = false;
+
+  document.getElementById("lesson-character").hidden = true;
+document.getElementById("character-dialogue").textContent =
+  `Which word begins with the /${letter}/ sound?`;
+const [firstWord, secondWord] = lessonPairs[letter];
+
+const firstPicture = document.querySelector("#lesson-moon img");
+const secondPicture = document.querySelector("#lesson-sun img");
+
+firstPicture.src = `${firstWord}.png`;
+firstPicture.alt = firstWord;
+
+secondPicture.src = `${secondWord}.png`;
+secondPicture.alt = secondWord;
+
+document.getElementById("lesson-moon").setAttribute(
+  "aria-label", `Select ${firstWord}`
+);
+
+document.getElementById("lesson-sun").setAttribute(
+  "aria-label", `Select ${secondWord}`
+);
+
+  soundLesson.hidden = false;
+
+
+if (["m", "a", "s", "t", "p", "n"].includes(letter)) {
+  if (currentAudio) currentAudio.pause();
+
+  const introAudio = new Audio(`audio/lesson-${letter}-intro.mp3`);
+  currentAudio = introAudio;
+
+  introAudio.addEventListener("ended", () => {
+  if (currentAudio === introAudio) playLetterSound(letter);
+});
+
+      introAudio.play();
+}
+}
+
+function closeSoundLesson() {
+  const letter = document.getElementById("lesson-letter").textContent;
+
+  // Stop any lesson audio that is still playing.
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.onended = null;
+    currentAudio = null;
+  }
+
+  // Reset the lesson and return to the puzzle.
+  lessonStep = 0;
+  mistakeCounts[letter] = 0;
+  soundLesson.hidden = true;
+}
+
+
+
+lessonReturn.addEventListener("click", closeSoundLesson);
+// Move to the sound-production instruction
+let lessonStep = 0;
+
+document.getElementById("lesson-next").addEventListener("click", () => {
+  const letter = document.getElementById("lesson-letter").textContent;
+
+  if (!["m", "a", "s", "t", "p", "n"].includes(letter)) return;
+
+  lessonStep++;
+
+  
+if (lessonStep === 1) {
+  const practiceInstructions = {
+  m: "Put your lips together. Turn on your voice. Mmmmm!",
+  s: "Bring your teeth close together. Let the air hiss out.",
+  t: "Touch the tip of your tongue just behind your top teeth. Let it go with a quick puff of air!",
+  p: "Press your lips together. Then pop them open with a quick puff of air!",
+  n: "Touch your tongue just behind your top teeth. Turn on your voice and let the sound hum through your nose. Nnnnn!",
+  a: "Open your mouth wide. Keep your tongue low and relaxed. Say /a/, like the beginning of apple!"
+};
+
+document.getElementById("lesson-description").textContent =
+  practiceInstructions[letter] || `Let's practice the /${letter}/ sound!`;
+
+  
+if (currentAudio) currentAudio.pause();
+
+function playNextAudio(filename, onFinished) {
+  const audio = new Audio("audio/" + filename);
+  currentAudio = audio;
+
+  audio.addEventListener("ended", () => {
+    if (currentAudio === audio && onFinished) {
+      onFinished();
+    }
+  });
+
+  audio.play();
+}
+
+
+playNextAudio(`lesson-${letter}-practice-1.mp3`, () => {
+  setTimeout(() => {
+    if (lessonStep !== 1 || soundLesson.hidden) return;
+
+    playNextAudio(`${letter}.mp3`, () => {
+      playNextAudio("lesson-m-practice-2.mp3");
+    });
+  }, 700);
+});
+
+
+}
+
+
+
+if (lessonStep === 2) {
+  document.getElementById("lesson-description").hidden = true;
+  document.getElementById("lesson-character").hidden = false;
+  document.getElementById("lesson-letter").style.display = "none";
+  document.getElementById("lesson-sound").style.display = "none";
+  document.getElementById("lesson-next").style.display = "none";
+
+
+
+
+if (currentAudio) {
+  currentAudio.pause();
+  currentAudio.onended = null;
+}
+
+const moonPicture = document.getElementById("lesson-moon");
+const sunPicture = document.getElementById("lesson-sun");
+
+moonPicture.disabled = true;
+sunPicture.disabled = true;
+
+const moonReplay = document.getElementById("replay-moon");
+const sunReplay = document.getElementById("replay-sun");
+
+moonReplay.disabled = true;
+sunReplay.disabled = true;
+
+const [firstWord, secondWord] = lessonPairs[letter];
+
+const audioSequence = [
+  "lesson-m-listen-intro.mp3",
+  `${firstWord}.mp3`,
+  `${secondWord}.mp3`,
+  `lesson-${letter}-choose.mp3`
+];
+
+let audioIndex = 0;
+
+function playNextLessonAudio() {
+  if (lessonStep !== 2 || soundLesson.hidden) return;
+
+
+
+if (audioIndex >= audioSequence.length) {
+  moonPicture.disabled = false;
+  sunPicture.disabled = false;
+  moonReplay.disabled = false;
+  sunReplay.disabled = false;
+
+  moonPicture.classList.remove("lesson-picture-highlight");
+  sunPicture.classList.remove("lesson-picture-highlight");
+
+  void moonPicture.offsetWidth;
+
+  moonPicture.classList.add("lesson-picture-highlight");
+  sunPicture.classList.add("lesson-picture-highlight");
+
+  return;
+}
+
+
+  const filename = audioSequence[audioIndex];
+  audioIndex++;
+
+  const audio = new Audio("audio/" + filename);
+  currentAudio = audio;
+
+  audio.onended = () => {
+    if (currentAudio !== audio) return;
+
+    setTimeout(() => {
+      if (currentAudio === audio &&
+          lessonStep === 2 &&
+          !soundLesson.hidden) {
+        playNextLessonAudio();
+      }
+    }, 500);
+  };
+
+
+audio.play().catch(error => {
+  console.error("Could not play:", filename, error);
+  moonPicture.disabled = false;
+  sunPicture.disabled = false;
+  moonReplay.disabled = false;
+  sunReplay.disabled = false;
+});
+
+}
+
+
+playNextLessonAudio();
+
+}
+
+});
+document.getElementById("lesson-sound").addEventListener("click", () => {
+  const letter = document.getElementById("lesson-letter").textContent;
+  playLetterSound(letter);
+});
+
+document.getElementById("lesson-moon").addEventListener("click", () => {
+  document.getElementById("choose-moon").click();
+});
+
+document.getElementById("lesson-sun").addEventListener("click", () => {
+  document.getElementById("choose-sun").click();
+});
+
+
+
+
+document.getElementById("replay-moon").addEventListener("click", () => {
+  const letter = document.getElementById("lesson-letter").textContent;
+  const firstWord = lessonPairs[letter][0];
+
+  if (currentAudio) currentAudio.pause();
+
+  currentAudio = new Audio(`audio/${firstWord}.mp3`);
+  currentAudio.play();
+});
+
+document.getElementById("replay-sun").addEventListener("click", () => {
+  const letter = document.getElementById("lesson-letter").textContent;
+  const secondWord = lessonPairs[letter][1];
+
+  if (currentAudio) currentAudio.pause();
+
+  currentAudio = new Audio(`audio/${secondWord}.mp3`);
+  currentAudio.play();
+});
+
+function checkLessonAnswer(choiceIndex) {
+  const letter = document.getElementById("lesson-letter").textContent;
+  const selectedWord = lessonPairs[letter][choiceIndex];
+  const correctWord = soundWords[letter];
+
+  const dialogue = document.getElementById("character-dialogue");
+  const returnButton = document.getElementById("lesson-return");
+
+  const capitalize = word =>
+    word.charAt(0).toUpperCase() + word.slice(1);
+
+const soundLabel = sound => sound;
+
+  if (selectedWord === correctWord) {
+    dialogue.textContent =
+      `That's right! ${capitalize(selectedWord)} begins with /${soundLabel(letter)}/!`;
+
+    returnButton.textContent = "Try the Puzzle Again!";
+  } else {
+    dialogue.textContent =
+      `Not quite! ${capitalize(selectedWord)} begins with /${soundLabel(selectedWord[0])}/. Listen again and try ${capitalize(correctWord)}!`;
+  }
+}
+
+document.getElementById("choose-moon").addEventListener("click", () => {
+  checkLessonAnswer(0);
+});
+
+document.getElementById("choose-sun").addEventListener("click", () => {
+  checkLessonAnswer(1);
+});
+// Picture-selection system
+const pictureSelection = document.getElementById("picture-selection");
+const gameScreen = document.getElementById("game-screen");
+const professorWelcome = document.getElementById("professor-welcome");
+const selectionTitle = document.getElementById("selection-page-title");
+
+// Professor Alphabet's introduction audio
+const professorAudio = new Audio("audio/professor-opening.mp3");
+
+// Check whether the child has already met Professor Alphabet
+const professorIntroduced =
+  sessionStorage.getItem("professor-introduced") === "yes";
+
+// When the child chooses a picture
+document.querySelectorAll(".picture-option").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    // Change the picture underneath the puzzle pieces
+    const selectedImage = button.dataset.image;
+    const puzzleImage = grid.querySelector("svg > image");
+
+    puzzleImage.setAttribute("href", selectedImage);
+
+    // Hide the picture-selection screen and its title
+    pictureSelection.hidden = true;
+    selectionTitle.hidden = true;
+
+    // Show Professor Alphabet only on the first selection
+    if (!professorIntroduced) {
+
+      professorWelcome.hidden = false;
+
+      // Remember that the introduction has been shown
+      sessionStorage.setItem("professor-introduced", "yes");
+
+      // Play Professor Alphabet's introduction
+      professorAudio.currentTime = 0;
+
+      professorAudio.play().catch(error => {
+        console.log("Professor audio could not play:", error);
+      });
+
+    } else {
+
+      // On subsequent puzzles, go straight to the game
+      gameScreen.hidden = false;
+
+    }
+
+  });
+
+});
+
+// Replay Professor Alphabet's introduction
+document.getElementById("professor-replay").addEventListener("click", () => {
+
+  professorAudio.pause();
+  professorAudio.currentTime = 0;
+  professorAudio.play().catch(error => {
+    console.log("Professor audio could not play:", error);
+  });
+
+});
+
+// Start the puzzle
+document.getElementById("professor-begin").addEventListener("click", () => {
+
+  // Stop introduction audio if it is still playing
+  professorAudio.pause();
+  professorAudio.currentTime = 0;
+
+  // Hide Professor Alphabet and show the puzzle
+  professorWelcome.hidden = true;
+  gameScreen.hidden = false;
+
+});// Professor Alphabet's celebration recording.
+const celebrationAudio = new Audio("audio/professor-celebration.mp3");
+
+// Replay the celebration.
+document.getElementById("celebration-replay").addEventListener("click", () => {
+
+  celebrationAudio.pause();
+  celebrationAudio.currentTime = 0;
+
+  celebrationAudio.play().catch(error => {
+    console.log("Celebration audio could not play:", error);
+  });
+
+});
+
+// Return to picture selection after completing a puzzle.
+document.getElementById("another-puzzle").addEventListener("click", () => {
+
+  // Stop Professor Alphabet before leaving.
+  celebrationAudio.pause();
+  celebrationAudio.currentTime = 0;
+
+  window.location.reload();
+
+});
+</script>
+
+</body>
+</html>
