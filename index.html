@@ -918,7 +918,7 @@ function playLetterSound(letter) {
   }
 
   // Find the recording for this letter.
-  currentAudio = new Audio(`audio/${letter}.mp3`);
+  currentAudio = new Audio(`./${letter}.mp3`);
 
   // Play it.
   currentAudio.play().catch(() => {
@@ -1500,7 +1500,7 @@ document.getElementById("lesson-sun").setAttribute(
 if (["m", "a", "s", "t", "p", "n"].includes(letter)) {
   if (currentAudio) currentAudio.pause();
 
-  const introAudio = new Audio(`audio/lesson-${letter}-intro.mp3`);
+  const introAudio = new Audio(`./lesson-${letter}-intro.mp3`);
   currentAudio = introAudio;
 
   introAudio.addEventListener("ended", () => {
@@ -1558,7 +1558,7 @@ document.getElementById("lesson-description").textContent =
 if (currentAudio) currentAudio.pause();
 
 function playNextAudio(filename, onFinished) {
-  const audio = new Audio("audio/" + filename);
+  const audio = new Audio("./" + filename);
   currentAudio = audio;
 
   audio.addEventListener("ended", () => {
@@ -1650,7 +1650,7 @@ if (audioIndex >= audioSequence.length) {
   const filename = audioSequence[audioIndex];
   audioIndex++;
 
-  const audio = new Audio("audio/" + filename);
+  const audio = new Audio("./" + filename);
   currentAudio = audio;
 
   audio.onended = () => {
@@ -1704,7 +1704,7 @@ document.getElementById("replay-moon").addEventListener("click", () => {
 
   if (currentAudio) currentAudio.pause();
 
-  currentAudio = new Audio(`audio/${firstWord}.mp3`);
+  currentAudio = new Audio(`./${firstWord}.mp3`);
   currentAudio.play();
 });
 
@@ -1714,7 +1714,7 @@ document.getElementById("replay-sun").addEventListener("click", () => {
 
   if (currentAudio) currentAudio.pause();
 
-  currentAudio = new Audio(`audio/${secondWord}.mp3`);
+  currentAudio = new Audio(`./${secondWord}.mp3`);
   currentAudio.play();
 });
 
@@ -1756,7 +1756,7 @@ const professorWelcome = document.getElementById("professor-welcome");
 const selectionTitle = document.getElementById("selection-page-title");
 
 // Professor Alphabet's introduction audio
-const professorAudio = new Audio("audio/professor-opening.mp3");
+const professorAudio = new Audio("./professor-opening.mp3");
 
 // Check whether the child has already met Professor Alphabet
 const professorIntroduced =
@@ -1826,7 +1826,7 @@ document.getElementById("professor-begin").addEventListener("click", () => {
   gameScreen.hidden = false;
 
 });// Professor Alphabet's celebration recording.
-const celebrationAudio = new Audio("audio/professor-celebration.mp3");
+const celebrationAudio = new Audio("./professor-celebration.mp3");
 
 // Replay the celebration.
 document.getElementById("celebration-replay").addEventListener("click", () => {
